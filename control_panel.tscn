@@ -1,0 +1,116 @@
+[gd_scene load_steps=2 format=3 uid="uid://cvjt7lurocab2"]
+
+[ext_resource type="Script" uid="uid://dui03ghg0uk6" path="res://Scripts/control_panel.gd" id="1_wwxm1"]
+
+[node name="control_panel" type="Window"]
+title = "Окно управления"
+position = Vector2i(48, 36)
+size = Vector2i(541, 400)
+unresizable = true
+always_on_top = true
+script = ExtResource("1_wwxm1")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+z_index = -1
+offset_left = -176.0
+offset_top = -8.0
+offset_right = 706.0
+offset_bottom = 750.0
+mouse_filter = 2
+color = Color(0.623529, 0.392157, 0, 1)
+
+[node name="ScreenOption" type="OptionButton" parent="."]
+offset_top = 40.0
+offset_right = 540.0
+offset_bottom = 80.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+flat = true
+alignment = 1
+text_overrun_behavior = 1
+
+[node name="MapCheck" type="CheckBox" parent="."]
+offset_left = 372.0
+offset_right = 539.0
+offset_bottom = 40.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "Включить карту?"
+
+[node name="MapListOption" type="OptionButton" parent="."]
+offset_right = 372.0
+offset_bottom = 40.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+flat = true
+alignment = 1
+
+[node name="FightControl" type="Button" parent="."]
+offset_top = 80.0
+offset_right = 540.0
+offset_bottom = 120.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "⚔️ Управление боем ⚔️"
+flat = true
+
+[node name="SaveCamBtn" type="Button" parent="."]
+offset_left = 270.0
+offset_top = 280.0
+offset_right = 540.0
+offset_bottom = 320.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "📷 Сохранить камеру"
+flat = true
+
+[node name="LoadCamBtn" type="Button" parent="."]
+offset_top = 280.0
+offset_right = 270.0
+offset_bottom = 320.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "🎯 Загрузить камеру"
+flat = true
+
+[node name="DiceControl" type="Button" parent="."]
+offset_top = 200.0
+offset_right = 540.0
+offset_bottom = 240.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "🎲 Кубики"
+flat = true
+
+[node name="MapControl" type="Button" parent="."]
+offset_top = 120.0
+offset_right = 540.0
+offset_bottom = 160.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "🗺️ Карта и Метки"
+flat = true
+
+[node name="WeatherControl" type="Button" parent="."]
+offset_top = 160.0
+offset_right = 540.0
+offset_bottom = 200.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "⛈️ Погода и Зоны"
+flat = true
+
+[node name="FowControl" type="Button" parent="."]
+offset_top = 240.0
+offset_right = 540.0
+offset_bottom = 280.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "🌫️ Туман Войны"
+flat = true
+
+[node name="GmMapControl" type="Button" parent="."]
+offset_top = 320.0
+offset_right = 540.0
+offset_bottom = 360.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "Карта мастера"
+flat = true
+
+[node name="GenControl" type="Button" parent="."]
+offset_top = 360.0
+offset_right = 540.0
+offset_bottom = 400.0
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+text = "🎨 ИИ Генератор"
+flat = true

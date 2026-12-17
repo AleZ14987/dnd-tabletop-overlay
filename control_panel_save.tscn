@@ -1,0 +1,384 @@
+[gd_scene load_steps=2 format=3 uid="uid://tidfyyp3pw8x"]
+
+[ext_resource type="Script" uid="uid://dui03ghg0uk6" path="res://Scripts/control_panel.gd" id="1_dehiv"]
+
+[node name="control_panel" type="Window"]
+title = "Окно управления"
+position = Vector2i(100, 36)
+size = Vector2i(548, 565)
+unresizable = true
+always_on_top = true
+script = ExtResource("1_dehiv")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+z_index = -1
+offset_left = -176.0
+offset_top = -8.0
+offset_right = 706.0
+offset_bottom = 750.0
+mouse_filter = 2
+color = Color(0.623529, 0.392157, 0, 1)
+
+[node name="Label9" type="Label" parent="."]
+offset_left = 437.0
+offset_top = 85.0
+offset_right = 538.0
+offset_bottom = 125.0
+text = "Смещение Y"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label7" type="Label" parent="."]
+offset_left = 437.0
+offset_top = 44.0
+offset_right = 538.0
+offset_bottom = 84.0
+text = "Смещение X"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label10" type="Label" parent="."]
+offset_left = 437.0
+offset_top = 126.0
+offset_right = 538.0
+offset_bottom = 166.0
+text = "Размер"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="."]
+offset_left = 4.0
+offset_top = 126.0
+offset_right = 184.0
+offset_bottom = 166.0
+text = "Монитор для вывода:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label3" type="Label" parent="."]
+offset_top = 375.0
+offset_right = 180.0
+offset_bottom = 415.0
+text = "Выбор метки:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label5" type="Label" parent="."]
+offset_top = 334.0
+offset_right = 180.0
+offset_bottom = 374.0
+text = "Размер меток:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label4" type="Label" parent="."]
+offset_top = 417.0
+offset_right = 308.0
+offset_bottom = 457.0
+text = "Выбор цветов кубов :"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="."]
+offset_left = 4.0
+offset_top = 85.0
+offset_right = 184.0
+offset_bottom = 125.0
+text = "Выбор пресета 🎲:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label6" type="Label" parent="."]
+offset_left = 308.0
+offset_top = 417.0
+offset_right = 544.0
+offset_bottom = 457.0
+text = "Выбор цвета мира :"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RollButton" type="Button" parent="."]
+offset_left = 64.0
+offset_top = 3.0
+offset_right = 184.0
+offset_bottom = 43.0
+text = "Бросить 🎲"
+flat = true
+
+[node name="ScreenOption" type="OptionButton" parent="."]
+offset_left = 185.0
+offset_top = 126.0
+offset_right = 305.0
+offset_bottom = 166.0
+text_overrun_behavior = 1
+
+[node name="FormulaInput" type="LineEdit" parent="."]
+offset_left = 185.0
+offset_top = 3.0
+offset_right = 305.0
+offset_bottom = 43.0
+text = "12d6+7"
+placeholder_text = "Формула"
+alignment = 1
+flat = true
+
+[node name="PresetNameInput" type="LineEdit" parent="."]
+offset_left = 185.0
+offset_top = 44.0
+offset_right = 305.0
+offset_bottom = 84.0
+placeholder_text = "Имя пресета"
+alignment = 1
+flat = true
+
+[node name="SavePresetButton" type="Button" parent="."]
+offset_left = 64.0
+offset_top = 44.0
+offset_right = 184.0
+offset_bottom = 84.0
+text = "Сохранить 🎲"
+flat = true
+
+[node name="PresetListOption" type="OptionButton" parent="."]
+offset_left = 185.0
+offset_top = 85.0
+offset_right = 305.0
+offset_bottom = 125.0
+text_overrun_behavior = 1
+
+[node name="AdvantageCheck" type="CheckBox" parent="."]
+offset_left = 1.0
+offset_top = 168.0
+offset_right = 236.0
+offset_bottom = 199.0
+text = "Бросок с преимуществом?"
+
+[node name="MapCheck" type="CheckBox" parent="."]
+offset_left = 1.0
+offset_top = 191.0
+offset_right = 168.0
+offset_bottom = 222.0
+text = "Включить карту?"
+
+[node name="DiceColorPicker" type="ColorPickerButton" parent="."]
+offset_top = 458.0
+offset_right = 308.0
+offset_bottom = 489.0
+text = "Кубы"
+flat = true
+
+[node name="LabelColorPicker" type="ColorPickerButton" parent="."]
+offset_top = 489.0
+offset_right = 308.0
+offset_bottom = 520.0
+text = "Цифры"
+flat = true
+
+[node name="GridSizeBox" type="SpinBox" parent="."]
+offset_left = 306.0
+offset_top = 126.0
+offset_right = 426.0
+offset_bottom = 166.0
+min_value = 0.1
+max_value = 10.0
+step = 0.01
+value = 1.0
+
+[node name="GridOffsetXBox" type="SpinBox" parent="."]
+offset_left = 306.0
+offset_top = 44.0
+offset_right = 426.0
+offset_bottom = 84.0
+min_value = -10.0
+max_value = 10.0
+step = 0.1
+
+[node name="GridOffsetYBox" type="SpinBox" parent="."]
+offset_left = 306.0
+offset_top = 85.0
+offset_right = 426.0
+offset_bottom = 125.0
+min_value = -10.0
+max_value = 10.0
+step = 0.1
+
+[node name="MarkerSizeOption" type="OptionButton" parent="."]
+offset_left = 183.0
+offset_top = 334.0
+offset_right = 303.0
+offset_bottom = 374.0
+item_count = 18
+popup/item_0/text = "1x1"
+popup/item_0/id = 0
+popup/item_1/text = "2x2"
+popup/item_1/id = 1
+popup/item_2/text = "3x3"
+popup/item_2/id = 2
+popup/item_3/text = "4x4"
+popup/item_3/id = 3
+popup/item_4/text = "5x5"
+popup/item_4/id = 4
+popup/item_5/text = "6x6"
+popup/item_5/id = 5
+popup/item_6/text = "7x7"
+popup/item_6/id = 6
+popup/item_7/text = "8x8"
+popup/item_7/id = 7
+popup/item_8/text = "9x9"
+popup/item_8/id = 8
+popup/item_9/text = "10x10"
+popup/item_9/id = 9
+popup/item_10/text = "11x11"
+popup/item_10/id = 10
+popup/item_11/text = "12x12"
+popup/item_11/id = 11
+popup/item_12/text = "13x13"
+popup/item_12/id = 12
+popup/item_13/text = "14x14"
+popup/item_13/id = 13
+popup/item_14/text = "15x15"
+popup/item_14/id = 14
+popup/item_15/text = "18x18"
+popup/item_15/id = 15
+popup/item_16/text = "24x24"
+popup/item_16/id = 16
+popup/item_17/text = "30x30"
+popup/item_17/id = 17
+
+[node name="MapListOption" type="OptionButton" parent="."]
+offset_left = 306.0
+offset_top = 3.0
+offset_right = 546.0
+offset_bottom = 43.0
+
+[node name="MarkerListOption" type="OptionButton" parent="."]
+offset_left = 183.0
+offset_top = 375.0
+offset_right = 424.0
+offset_bottom = 415.0
+
+[node name="GridColorPicker" type="ColorPickerButton" parent="."]
+offset_left = 429.0
+offset_top = 167.0
+offset_right = 548.0
+offset_bottom = 207.0
+flat = true
+
+[node name="MapColorPicker" type="ColorPickerButton" parent="."]
+offset_left = 304.0
+offset_top = 458.0
+offset_right = 548.0
+offset_bottom = 520.0
+flat = true
+
+[node name="GridThicknessBox" type="SpinBox" parent="."]
+offset_left = 306.0
+offset_top = 167.0
+offset_right = 426.0
+offset_bottom = 207.0
+max_value = 0.2
+step = 0.01
+value = 0.05
+
+[node name="RainCheck" type="CheckBox" parent="."]
+offset_left = 1.0
+offset_top = 214.0
+offset_right = 83.0
+offset_bottom = 245.0
+text = "Дождь"
+
+[node name="RainColor" type="ColorPickerButton" parent="."]
+offset_left = 82.0
+offset_top = 218.0
+offset_right = 106.0
+offset_bottom = 242.0
+
+[node name="FogCheck" type="CheckBox" parent="."]
+offset_left = 1.0
+offset_top = 237.0
+offset_right = 79.0
+offset_bottom = 268.0
+text = "Туман/Дым"
+
+[node name="FogColor" type="ColorPickerButton" parent="."]
+offset_left = 121.0
+offset_top = 241.0
+offset_right = 145.0
+offset_bottom = 265.0
+
+[node name="ElecCheck" type="CheckBox" parent="."]
+offset_left = 1.0
+offset_top = 260.0
+offset_right = 152.0
+offset_bottom = 291.0
+text = "Электричество"
+
+[node name="ElecColor" type="ColorPickerButton" parent="."]
+offset_left = 150.0
+offset_top = 263.0
+offset_right = 174.0
+offset_bottom = 287.0
+
+[node name="LightCheck" type="CheckBox" parent="."]
+offset_left = 1.0
+offset_top = 283.0
+offset_right = 94.0
+offset_bottom = 314.0
+text = "Молния"
+
+[node name="LightColor" type="ColorPickerButton" parent="."]
+offset_left = 92.0
+offset_top = 286.0
+offset_right = 116.0
+offset_bottom = 310.0
+
+[node name="FogSlider" type="HSlider" parent="."]
+offset_left = 148.0
+offset_top = 244.0
+offset_right = 268.0
+offset_bottom = 260.0
+max_value = 5.0
+step = 0.05
+value = 2.5
+
+[node name="ElecSlider" type="HSlider" parent="."]
+offset_left = 177.0
+offset_top = 267.0
+offset_right = 297.0
+offset_bottom = 283.0
+max_value = 1.0
+step = 0.05
+value = 0.5
+
+[node name="LightSlider" type="HSlider" parent="."]
+offset_left = 119.0
+offset_top = 290.0
+offset_right = 239.0
+offset_bottom = 306.0
+max_value = 1.0
+step = 0.05
+value = 0.5
+
+[node name="RainSlider" type="HSlider" parent="."]
+offset_left = 109.0
+offset_top = 221.0
+offset_right = 229.0
+offset_bottom = 237.0
+max_value = 1.0
+step = 0.05
+value = 0.5
+
+[node name="EditZonesCheck" type="CheckBox" parent="."]
+offset_left = 304.0
+offset_top = 234.0
+offset_right = 408.0
+offset_bottom = 288.0
+text = "Редактор
+зон эффектов "
+
+[node name="FightControl" type="Button" parent="."]
+offset_left = 3.0
+offset_top = 520.0
+offset_right = 544.0
+offset_bottom = 560.0
+text = "⚔️ Управление боем ⚔️"

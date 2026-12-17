@@ -1,0 +1,76 @@
+[gd_scene load_steps=10 format=3 uid="uid://7mxv7v6u7t37"]
+
+[ext_resource type="Script" uid="uid://c2v73u745l2ui" path="res://Scripts/die.gd" id="1_l2vpg"]
+[ext_resource type="ArrayMesh" uid="uid://ck42eapox7kt" path="res://dices/d12.obj" id="2_l2vpg"]
+[ext_resource type="AudioStream" uid="uid://bnhtybbidd6h5" path="res://sound/dice_1.mp3" id="3_4luws"]
+[ext_resource type="AudioStream" uid="uid://bvb35a0lhyitg" path="res://sound/dice_2.mp3" id="4_sh4is"]
+[ext_resource type="AudioStream" uid="uid://cqbs6b5gpfah3" path="res://sound/dice_3.mp3" id="5_42lpe"]
+[ext_resource type="AudioStream" uid="uid://b3mgsbb57nt6u" path="res://sound/dice_4.mp3" id="6_gc7ml"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8skxr"]
+albedo_color = Color(1, 0, 1, 1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_4aref"]
+points = PackedVector3Array(-0.338828, 0.209192, -1.04244, -0.548262, -0.886767, -0.398364, -0.886876, -0.209366, -0.644281, -0.209434, 0.886593, -0.644281, 0.547833, 0.886767, -0.398364, 0.338614, -0.209366, -1.04244, -0.548262, -0.886767, 0.397956, 0.209219, -0.886767, -0.644281, -0.886876, -0.209366, 0.644077, -1.09609, 0.209192, -0.000204086, -0.677442, 0.886593, -0.000204086, 0.547833, 0.886767, 0.397956, 1.09609, -0.20954, -0.000204086, 0.886661, 0.209192, -0.644281, -0.338828, 0.209192, 1.04244, 0.209219, -0.886767, 0.644077, 0.338614, -0.209366, 1.04244, 0.677227, -0.886767, -0.000204086, -0.209434, 0.886593, 0.644077, 0.886661, 0.209192, 0.644077)
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_wbpmr"]
+random_pitch = 1.5
+random_volume_offset_db = 10.0
+streams_count = 4
+stream_0/stream = ExtResource("3_4luws")
+stream_1/stream = ExtResource("4_sh4is")
+stream_2/stream = ExtResource("5_42lpe")
+stream_2/weight = 0.0
+stream_3/stream = ExtResource("6_gc7ml")
+stream_3/weight = 0.0
+
+[node name="D20" type="RigidBody3D"]
+contact_monitor = true
+max_contacts_reported = 4
+script = ExtResource("1_l2vpg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_8skxr")
+mesh = ExtResource("2_l2vpg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("ConvexPolygonShape3D_4aref")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_wbpmr")
+
+[node name="1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0139678, 0.857755, -0.00448602)
+
+[node name="2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0279357, -0.898192, -0.00897205)
+
+[node name="3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.797032, 0.346986, -0.010247)
+
+[node name="4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.621439, 0.38561, 0.446402)
+
+[node name="5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.247019, 0.378694, 0.761961)
+
+[node name="6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.679202, 0.370277, -0.49473)
+
+[node name="7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.250189, 0.366165, -0.810493)
+
+[node name="8" type="Marker3D" parent="."]
+transform = Transform3D(0.803046, 0, -0.595917, 0, 1, 0, 0.595917, 0, 0.803046, 0.64512, -0.422037, 0.453033)
+
+[node name="9" type="Marker3D" parent="."]
+transform = Transform3D(0.803046, 0, -0.595917, 0, 1, 0, 0.595917, 0, 0.803046, -0.766102, -0.383413, -0.0255477)
+
+[node name="10" type="Marker3D" parent="."]
+transform = Transform3D(0.803046, 0, -0.595917, 0, 1, 0, 0.595917, 0, 0.803046, -0.256738, -0.39033, 0.74539)
+
+[node name="11" type="Marker3D" parent="."]
+transform = Transform3D(0.803046, 0, -0.595917, 0, 1, 0, 0.595917, 0, 0.803046, -0.251653, -0.398746, -0.815742)
+
+[node name="12" type="Marker3D" parent="."]
+transform = Transform3D(0.803046, 0, -0.595917, 0, 1, 0, 0.595917, 0, 0.803046, 0.68286, -0.402858, -0.515475)

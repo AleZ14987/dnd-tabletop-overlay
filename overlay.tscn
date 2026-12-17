@@ -1,0 +1,157 @@
+[gd_scene load_steps=22 format=3 uid="uid://bj7q8dewucaii"]
+
+[ext_resource type="Script" uid="uid://dl4uoyhy7xve3" path="res://Scripts/overlay.gd" id="1_42nn7"]
+[ext_resource type="Script" uid="uid://brftwhuhrrgwi" path="res://Scripts/ClickThrough.cs" id="1_nv86q"]
+[ext_resource type="PackedScene" uid="uid://cvjt7lurocab2" path="res://control_panel.tscn" id="2_8ctql"]
+[ext_resource type="Script" uid="uid://sue884qbchx0" path="res://Scripts/camera_controller.gd" id="2_qsnas"]
+[ext_resource type="Shader" uid="uid://lqua77tu4hso" path="res://overlay.gdshader" id="3_2kreh"]
+[ext_resource type="PackedScene" uid="uid://c36djtxr8ecc" path="res://Marker.tscn" id="3_xvg63"]
+[ext_resource type="PackedScene" uid="uid://y1tvcocrr2eq" path="res://d4.tscn" id="4_fcg31"]
+[ext_resource type="PackedScene" uid="uid://qjsjlsnciabc" path="res://d6.tscn" id="5_pml4j"]
+[ext_resource type="PackedScene" uid="uid://c6cidvtrtgmip" path="res://d8.tscn" id="6_0jwui"]
+[ext_resource type="PackedScene" uid="uid://bb86y0s4diaff" path="res://d10.tscn" id="7_s0pm7"]
+[ext_resource type="PackedScene" uid="uid://7mxv7v6u7t37" path="res://d12.tscn" id="8_rx7ac"]
+[ext_resource type="PackedScene" uid="uid://ugjovbie5esd" path="res://d20.tscn" id="9_n7cjv"]
+[ext_resource type="Texture2D" uid="uid://cxf6yhbcxddqo" path="res://scars2_mark.png" id="10_xvg63"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_42nn7"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_42nn7"]
+size = Vector3(1000, 1, 1000)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_42nn7"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qsnas"]
+material = SubResource("StandardMaterial3D_42nn7")
+size = Vector3(16, 1, 9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2kreh"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pct6n"]
+size = Vector2(50, 50)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pct6n"]
+render_priority = 0
+shader = ExtResource("3_2kreh")
+shader_parameter/grid_color = Color(1, 1, 1, 0.5)
+shader_parameter/grid_size = 1.0
+shader_parameter/line_thickness = 0.05
+shader_parameter/offset = Vector2(0, 0)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_u82w7"]
+
+[node name="Overlay" type="Node2D"]
+script = ExtResource("1_42nn7")
+control_panel_scene = ExtResource("2_8ctql")
+marker_scene = ExtResource("3_xvg63")
+d4_scene = ExtResource("4_fcg31")
+d6_scene = ExtResource("5_pml4j")
+d8_scene = ExtResource("6_0jwui")
+d10_scene = ExtResource("7_s0pm7")
+d12_scene = ExtResource("8_rx7ac")
+d20_scene = ExtResource("9_n7cjv")
+active_scale = 1.0
+inactive_scale = 0.75
+text_spacing = 4
+frame_border = 8
+glow_size = 24
+blood_mark_texture = ExtResource("10_xvg63")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+size = 0.01
+script = ExtResource("2_qsnas")
+min_zoom_dist = 20.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(0.707107, 0.5, -0.5, 0, 0.707107, 0.707107, 0.707107, -0.5, 0.5, 0, 0, 0)
+
+[node name="DirectionalLight3D2" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(0.146447, 0.957107, -0.25, 0.5, 0.146447, 0.853553, 0.853553, -0.25, -0.457107, 0, 0, 0)
+
+[node name="DirectionalLight3D3" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(-0.78589, -0.200301, 0.585027, 0.479738, 0.399448, 0.781213, -0.390165, 0.894607, -0.21783, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.47222)
+visible = false
+mesh = SubResource("BoxMesh_42nn7")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, -7.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+shape = SubResource("BoxShape3D_42nn7")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+mesh = SubResource("BoxMesh_qsnas")
+
+[node name="BattleMapMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 0)
+material_override = SubResource("StandardMaterial3D_2kreh")
+mesh = SubResource("PlaneMesh_pct6n")
+
+[node name="GridMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/StaticBody3D/BattleMapMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("ShaderMaterial_pct6n")
+mesh = SubResource("PlaneMesh_u82w7")
+
+[node name="ClickThroughManager" type="Node" parent="."]
+script = ExtResource("1_nv86q")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="ResultLabel" type="Label" parent="CanvasLayer"]
+z_index = 2
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_font_sizes/font_size = 64
+
+[node name="CarouselAnchor" type="Control" parent="CanvasLayer"]
+z_index = 2
+layout_mode = 3
+anchor_left = 0.5
+anchor_top = 0.2
+anchor_right = 0.5
+anchor_bottom = 0.2
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="AnnounceLabel" type="Label" parent="CanvasLayer"]
+z_index = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 96
+text = "Привет мир манера крутит мир"
+horizontal_alignment = 1
+vertical_alignment = 1

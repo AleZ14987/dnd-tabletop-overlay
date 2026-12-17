@@ -1,0 +1,14 @@
+# Godot 4
+.godot/
+*.translation
+
+# C# / .NET
+.mono/
+bin/
+obj/
+*.csproj.user
+
+# Экспорт и системный мусор
+export_presets.cfg
+.DS_Store
+Thumbs.db

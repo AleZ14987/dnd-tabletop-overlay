@@ -1,0 +1,100 @@
+[gd_scene load_steps=10 format=3 uid="uid://ugjovbie5esd"]
+
+[ext_resource type="Script" uid="uid://c2v73u745l2ui" path="res://Scripts/die.gd" id="1_oknkv"]
+[ext_resource type="AudioStream" uid="uid://bnhtybbidd6h5" path="res://sound/dice_1.mp3" id="2_8skxr"]
+[ext_resource type="ArrayMesh" uid="uid://cbr73n2brecl4" path="res://dices/d20.obj" id="2_oxmjt"]
+[ext_resource type="AudioStream" uid="uid://bvb35a0lhyitg" path="res://sound/dice_2.mp3" id="3_oxmjt"]
+[ext_resource type="AudioStream" uid="uid://cqbs6b5gpfah3" path="res://sound/dice_3.mp3" id="4_nbbxf"]
+[ext_resource type="AudioStream" uid="uid://b3mgsbb57nt6u" path="res://sound/dice_4.mp3" id="5_pqlm2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8skxr"]
+albedo_color = Color(1, 0, 1, 1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_8skxr"]
+points = PackedVector3Array(-1.22145, -0.610898, -0.000226498, -0.377579, -0.610898, -1.16166, -0.000239134, -1.36563, -0.000226498, -0.377579, -0.610898, 1.16166, -0.988306, 0.610631, 0.717738, -0.988306, 0.610631, -0.717964, 0.988067, -0.610898, -0.717964, 0.37734, 0.610631, -1.16166, 0.988067, -0.610898, 0.717738, 0.37734, 0.610631, 1.16166, -0.000239134, 1.36563, -0.000226498, 1.22145, 0.610631, -0.000226498)
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_wbpmr"]
+random_pitch = 1.5
+random_volume_offset_db = 10.0
+streams_count = 4
+stream_0/stream = ExtResource("2_8skxr")
+stream_1/stream = ExtResource("3_oxmjt")
+stream_2/stream = ExtResource("4_nbbxf")
+stream_2/weight = 0.0
+stream_3/stream = ExtResource("5_pqlm2")
+stream_3/weight = 0.0
+
+[node name="D20" type="RigidBody3D"]
+contact_monitor = true
+max_contacts_reported = 4
+script = ExtResource("1_oknkv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_8skxr")
+mesh = ExtResource("2_oxmjt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("ConvexPolygonShape3D_8skxr")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_wbpmr")
+
+[node name="1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.184889, 0.857755, 0.650287)
+
+[node name="2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.634358, 0.880002, -0.0138009)
+
+[node name="3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.497749, 0.897689, -0.363019)
+
+[node name="4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.174309, 0.895991, -0.545814)
+
+[node name="5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.466583, 0.887463, 0.337621)
+
+[node name="6" type="Marker3D" parent="."]
+transform = Transform3D(0.873551, 0, 0.486732, 0, 1, 0, -0.486732, 0, 0.873551, 0.139807, -0.919439, 0.652079)
+
+[node name="7" type="Marker3D" parent="."]
+transform = Transform3D(0.873551, 0, 0.486732, 0, 1, 0, -0.486732, 0, 0.873551, -0.57606, -0.897192, 0.290735)
+
+[node name="8" type="Marker3D" parent="."]
+transform = Transform3D(0.873551, 0, 0.486732, 0, 1, 0, -0.486732, 0, 0.873551, 0.242918, -0.879504, -0.565357)
+
+[node name="9" type="Marker3D" parent="."]
+transform = Transform3D(0.873551, 0, 0.486732, 0, 1, 0, -0.486732, 0, 0.873551, -0.433132, -0.881202, -0.397926)
+
+[node name="10" type="Marker3D" parent="."]
+transform = Transform3D(0.873551, 0, 0.486732, 0, 1, 0, -0.486732, 0, 0.873551, 0.556717, -0.88973, 0.0618577)
+
+[node name="11" type="Marker3D" parent="."]
+transform = Transform3D(0.526184, 0, 0.850371, 0, 1, 0, -0.850371, 0, 0.526184, 1.06319, -0.214515, -0.001377)
+
+[node name="12" type="Marker3D" parent="."]
+transform = Transform3D(-0.44626, 0, 0.894903, 0, 1, 0, -0.894903, 0, -0.44626, 0.317149, -0.215053, -1.00768)
+
+[node name="13" type="Marker3D" parent="."]
+transform = Transform3D(-0.601703, 0, -0.798719, 0, 1, 0, 0.798719, 0, -0.601703, -0.872309, -0.21613, -0.625266)
+
+[node name="14" type="Marker3D" parent="."]
+transform = Transform3D(-0.601704, 0, -0.79872, 0, 1, 0, 0.79872, 0, -0.601704, 0.315159, -0.219033, 1.02558)
+
+[node name="15" type="Marker3D" parent="."]
+transform = Transform3D(-0.275905, 0, 0.961184, 0, 1, 0, -0.961184, 0, -0.275905, -0.888942, -0.212501, 0.609554)
+
+[node name="16" type="Marker3D" parent="."]
+transform = Transform3D(-0.962539, 0, 0.271138, 0, 1, 0, -0.271138, 0, -0.962539, -0.295158, 0.193827, -1.03283)
+
+[node name="17" type="Marker3D" parent="."]
+transform = Transform3D(-0.737041, 0, -0.675847, 0, 1, 0, 0.675847, 0, -0.737041, -1.05656, 0.193289, -0.0381036)
+
+[node name="18" type="Marker3D" parent="."]
+transform = Transform3D(0.933729, 0, -0.357976, 0, 1, 0, 0.357976, 0, 0.933729, -0.360815, 0.192211, 0.999674)
+
+[node name="19" type="Marker3D" parent="."]
+transform = Transform3D(0.93373, 0, -0.357977, 0, 1, 0, 0.357977, 0, 0.93373, 0.898321, 0.189309, -0.597179)
+
+[node name="20" type="Marker3D" parent="."]
+transform = Transform3D(-0.84775, 0, -0.530392, 0, 1, 0, 0.530392, 0, -0.84775, 0.830663, 0.19584, 0.674968)
