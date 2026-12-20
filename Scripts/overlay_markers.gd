@@ -23,6 +23,35 @@ func setup(overlay_ref) -> void:
 	Events.text_marker_mode_changed.connect(_on_text_marker_mode_changed)
 
 
+func _get_markers_dir() -> String:
+	var base_dir = OS.get_executable_path().get_base_dir()
+	if OS.has_feature("editor"):
+		base_dir = ProjectSettings.globalize_path("res://")
+	return base_dir.replace("\\", "/").trim_suffix("/") + "/Markers"
+
+
+func _to_rel_marker_path(raw_path: String) -> String:
+	if raw_path == "":
+		return ""
+	var norm = raw_path.replace("\\", "/")
+	while norm.contains("//"):
+		norm = norm.replace("//", "/")
+	var root = _get_markers_dir() + "/"
+	if norm.begins_with(root):
+		return norm.substr(root.length())
+	var idx = norm.rfind("/Markers/")
+	if idx != -1:
+		return norm.substr(idx + "/Markers/".length())
+	return norm
+
+
+func _resolve_marker_path(saved_path: String) -> String:
+	if saved_path == "":
+		return ""
+	var rel = _to_rel_marker_path(saved_path)
+	return _get_markers_dir() + "/" + rel
+
+
 func _on_text_marker_mode_changed(enabled: bool, text_val: String, col: Color, font_sz: int) -> void:
 	is_text_mode = enabled
 	current_text_content = text_val
@@ -178,7 +207,7 @@ func _save_state() -> void:
 				"x": c.x,
 				"y": c.y,
 				"size": _get_marker_size(m),
-				"texture": m.get_meta("tex_path", ""),
+				"texture": _to_rel_marker_path(m.get_meta("tex_path", "")),
 				"rot": m.rotation.y
 			})
 	Events.markers_state_saved.emit(data)
@@ -221,7 +250,9 @@ func _spawn_marker(cell: Vector2, size: float, tex_path: String, rot_y: float = 
 	_set_marker_cell(m, cell)
 	_set_marker_size(m, size)
 	m.set_meta("is_text", false)
-	m.set_meta("tex_path", tex_path)
+	var rel_path = _to_rel_marker_path(tex_path)
+	var abs_path = _resolve_marker_path(tex_path)
+	m.set_meta("tex_path", rel_path)
 	m.rotation.y = rot_y
 
 	var m_inst = m.find_child("MeshInstance3D", true, false)
@@ -230,9 +261,9 @@ func _spawn_marker(cell: Vector2, size: float, tex_path: String, rot_y: float = 
 	if m_inst and m_inst is MeshInstance3D:
 		m_inst.mesh = m_inst.mesh.duplicate()
 		m_inst.mesh.size = Vector2(ov.grid_size * size, ov.grid_size * size)
-		if tex_path != "":
+		if abs_path != "":
 			var img = Image.new()
-			if img.load(tex_path) == OK:
+			if img.load(abs_path) == OK:
 				var mat = StandardMaterial3D.new()
 				mat.albedo_texture = ImageTexture.create_from_image(img)
 				mat.albedo_color = ov.current_map_color

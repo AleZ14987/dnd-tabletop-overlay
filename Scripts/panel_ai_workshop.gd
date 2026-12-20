@@ -287,7 +287,7 @@ func refresh_ref_list() -> void:
 	if not gen_ref_option or gen_ref_option.get_popup().visible:
 		return
 	var folder = _get_category_dir(active_category)
-	var files = cp.scan_image_files(folder)
+	var files = cp.scan_image_files_recursive(folder) if active_category == "objects" else cp.scan_image_files(folder)
 
 	var prev_sel = ""
 	if gen_ref_option.selected > 0 and gen_ref_option.selected < gen_ref_option.item_count:
@@ -338,7 +338,7 @@ func _launch_gen_chat(is_variation: bool) -> void:
 		var file_name = gen_ref_option.get_item_text(gen_ref_option.selected)
 		var full_path = _get_category_dir(active_category) + "/" + file_name
 		_copy_file_to_clipboard(full_path)
-		gen_last_ref_basename = file_name.get_basename()
+		gen_last_ref_basename = file_name.get_file().get_basename()
 		ref_msg = "📋 «%s» в буфере (жми Ctrl+V в чате) • " % file_name
 	else:
 		gen_last_ref_basename = ""
@@ -956,10 +956,16 @@ func load_settings() -> void:
 	gen_url_portraits_input.text = cp.config.get_value("ai_workshop", "url_portraits", "https://gemini.google.com/app")
 
 	var saved_dl = cp.config.get_value("ai_workshop", "downloads_dir", "")
-	if saved_dl != "": gen_downloads_input.text = saved_dl
+	if saved_dl != "" and DirAccess.dir_exists_absolute(saved_dl):
+		gen_downloads_input.text = saved_dl
+	else:
+		gen_downloads_input.text = _get_default_downloads_dir()
 
 	var saved_br = cp.config.get_value("ai_workshop", "browser_path", "")
-	if saved_br != "": gen_browser_input.text = saved_br
+	if saved_br != "" and FileAccess.file_exists(saved_br):
+		gen_browser_input.text = saved_br
+	else:
+		gen_browser_input.text = _detect_chromium_browser()
 
 	gen_autostop_check.set_pressed_no_signal(cp.config.get_value("ai_workshop", "autostop", false))
 	gen_delete_src_check.set_pressed_no_signal(cp.config.get_value("ai_workshop", "delete_src", true))

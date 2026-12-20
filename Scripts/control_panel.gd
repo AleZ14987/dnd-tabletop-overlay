@@ -49,7 +49,10 @@ var grid_thickness_box: SpinBox
 var grid_color_picker: ColorPickerButton
 var map_color_picker: ColorPickerButton
 var marker_size_option: OptionButton
-var marker_list_option: OptionButton
+var marker_folder_option: OptionButton
+var marker_item_list: ItemList
+var marker_preview_rect: TextureRect
+var marker_selected_label: Label
 
 var text_mode_check: CheckBox
 var text_marker_input: LineEdit
@@ -72,8 +75,10 @@ var fow_brush_box: SpinBox
 
 # --- ДАННЫЕ И ПУТИ ---
 var config = ConfigFile.new()
-var config_path = "user://dnd_presets.cfg"
+var config_path: String = ""
 var current_map_path: String = ""
+var current_map_name: String = ""
+var current_marker_rel: String = ""
 var is_loading_map: bool = false
 var last_saved_cam: Dictionary = {}
 
@@ -85,7 +90,9 @@ var portraits_dir: String = ""
 var folder_refresh_timer: Timer
 var _cached_maps: PackedStringArray = []
 var _cached_markers: PackedStringArray = []
+var _cached_marker_folders: PackedStringArray = []
 var _cached_portraits: PackedStringArray = []
+var _marker_thumb_cache: Dictionary = {}
 
 var current_tool_mode: String = "brush" # "brush" или "rect"
 var current_brush_size: int = 2
@@ -103,9 +110,12 @@ func _ready() -> void:
 	base_dir = OS.get_executable_path().get_base_dir()
 	if OS.has_feature("editor"):
 		base_dir = ProjectSettings.globalize_path("res://")
+	base_dir = base_dir.replace("\\", "/").trim_suffix("/")
 	maps_dir = base_dir + "/Maps"
 	markers_dir = base_dir + "/Markers"
 	portraits_dir = base_dir + "/Portraits"
+	config_path = base_dir + "/dnd_presets.cfg"
+	_migrate_legacy_config_if_needed()
 
 	screen_option = find_child("ScreenOption", true, false)
 	map_check = find_child("MapCheck", true, false)
@@ -177,6 +187,60 @@ func _exit_tree() -> void:
 		if is_instance_valid(w) and not w.is_inside_tree():
 			w.free()
 	_subwindows.clear()
+
+
+# ==========================================
+# --- ПОРТАТИВНЫЕ ПУТИ И МИГРАЦИЯ КОНФИГА ---
+# ==========================================
+func _migrate_legacy_config_if_needed() -> void:
+	if FileAccess.file_exists(config_path):
+		return
+	var legacy_path = ProjectSettings.globalize_path("user://dnd_presets.cfg")
+	if FileAccess.file_exists(legacy_path):
+		DirAccess.copy_absolute(legacy_path, config_path)
+
+
+func to_relative_path(raw_path: String, root_dir: String, folder_marker: String) -> String:
+	if raw_path == "":
+		return ""
+	var norm = raw_path.replace("\\", "/")
+	while norm.contains("//"):
+		norm = norm.replace("//", "/")
+	var norm_root = root_dir.replace("\\", "/").trim_suffix("/") + "/"
+	if norm.begins_with(norm_root):
+		return norm.substr(norm_root.length())
+	var token = "/" + folder_marker + "/"
+	var idx = norm.rfind(token)
+	if idx != -1:
+		return norm.substr(idx + token.length())
+	return norm
+
+
+func resolve_asset_path(saved_path: String, root_dir: String, folder_marker: String) -> String:
+	if saved_path == "":
+		return ""
+	var rel = to_relative_path(saved_path, root_dir, folder_marker)
+	return root_dir.replace("\\", "/").trim_suffix("/") + "/" + rel
+
+
+func _get_map_section() -> String:
+	if current_map_name == "":
+		return ""
+	return "map_rel_" + current_map_name.md5_text()
+
+
+func _find_existing_map_section(cfg: ConfigFile) -> String:
+	var rel_sec = _get_map_section()
+	if rel_sec != "" and cfg.has_section(rel_sec):
+		return rel_sec
+	if current_map_path != "":
+		var abs_sec = "map_" + current_map_path.md5_text()
+		if cfg.has_section(abs_sec):
+			return abs_sec
+		var dbl_sec = "map_" + (base_dir + "//Maps/" + current_map_name).md5_text()
+		if cfg.has_section(dbl_sec):
+			return dbl_sec
+	return ""
 
 
 # ==========================================
@@ -377,7 +441,7 @@ func _build_dice_ui() -> void:
 # --- 2. ПОДМЕНЮ: КАРТА, МЕТКИ, ТЕКСТ И УКАЗКА ---
 # ==========================================
 func _build_map_ui() -> void:
-	var outer_vbox = create_subwindow("🗺️ Карта, Метки, Текст и Указка", Vector2i(540, 820))
+	var outer_vbox = create_subwindow("🗺️ Карта, Метки, Текст и Указка", Vector2i(580, 860))
 	map_window = outer_vbox.get_meta("owner_window")
 
 	var scroll = ScrollContainer.new()
@@ -441,10 +505,49 @@ func _build_map_ui() -> void:
 	)
 	make_labeled_row(vbox, "Размер метки:", marker_size_option)
 
-	marker_list_option = OptionButton.new()
-	marker_list_option.clip_text = true
-	marker_list_option.item_selected.connect(_on_marker_selected)
-	make_labeled_row(vbox, "Значок метки:", marker_list_option)
+	marker_folder_option = OptionButton.new()
+	marker_folder_option.clip_text = true
+	marker_folder_option.item_selected.connect(_on_marker_folder_selected)
+	make_labeled_row(vbox, "Папка меток:", marker_folder_option)
+
+	var preview_row = HBoxContainer.new()
+	preview_row.add_theme_constant_override("separation", 10)
+
+	var preview_bg = PanelContainer.new()
+	preview_bg.custom_minimum_size = Vector2(54, 54)
+	marker_preview_rect = TextureRect.new()
+	marker_preview_rect.custom_minimum_size = Vector2(48, 48)
+	marker_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	marker_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview_bg.add_child(marker_preview_rect)
+
+	marker_selected_label = Label.new()
+	marker_selected_label.text = "Выбрано: Без значка"
+	marker_selected_label.clip_text = true
+	marker_selected_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	marker_selected_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	marker_selected_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	var clear_marker_btn = Button.new()
+	clear_marker_btn.text = "✖ Без значка"
+	clear_marker_btn.pressed.connect(func(): _apply_selected_marker(""))
+
+	preview_row.add_child(preview_bg)
+	preview_row.add_child(marker_selected_label)
+	preview_row.add_child(clear_marker_btn)
+	vbox.add_child(preview_row)
+
+	marker_item_list = ItemList.new()
+	marker_item_list.custom_minimum_size = Vector2(0, 220)
+	marker_item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	marker_item_list.icon_mode = ItemList.ICON_MODE_TOP
+	marker_item_list.max_columns = 0
+	marker_item_list.same_column_width = true
+	marker_item_list.fixed_column_width = 92
+	marker_item_list.fixed_icon_size = Vector2i(64, 64)
+	marker_item_list.allow_reselect = true
+	marker_item_list.item_selected.connect(_on_marker_item_selected)
+	vbox.add_child(marker_item_list)
 
 	vbox.add_child(HSeparator.new())
 
@@ -651,8 +754,9 @@ func _on_save_camera_pressed() -> void:
 func _on_camera_saved(cam_data: Dictionary) -> void:
 	last_saved_cam = cam_data
 	config.load(config_path)
-	if current_map_path != "":
-		config.set_value("map_" + current_map_path.md5_text(), "cam_data", cam_data)
+	var sec = _get_map_section()
+	if sec != "":
+		config.set_value(sec, "cam_data", cam_data)
 	else:
 		config.set_value("global", "cam_data", cam_data)
 	config.save(config_path)
@@ -661,9 +765,9 @@ func _on_camera_saved(cam_data: Dictionary) -> void:
 func _on_load_camera_pressed() -> void:
 	config.load(config_path)
 	var data: Dictionary = {}
-	if current_map_path != "":
-		var section = "map_" + current_map_path.md5_text()
-		data = config.get_value(section, "cam_data", {})
+	var sec = _find_existing_map_section(config)
+	if sec != "":
+		data = config.get_value(sec, "cam_data", {})
 	if data.is_empty():
 		data = config.get_value("global", "cam_data", last_saved_cam)
 	if not data.is_empty():
@@ -671,18 +775,213 @@ func _on_load_camera_pressed() -> void:
 
 
 # ==========================================
+# --- БРАУЗЕР МЕТОК (ПОДПАПКИ + ПРЕДПРОСМОТР) ---
+# ==========================================
+func scan_subfolders_recursive(root_path: String, prefix: String = "") -> PackedStringArray:
+	var folders := PackedStringArray()
+	if not DirAccess.dir_exists_absolute(root_path):
+		DirAccess.make_dir_absolute(root_path)
+		return folders
+	var full_dir = root_path if prefix == "" else (root_path + "/" + prefix)
+	var dir = DirAccess.open(full_dir)
+	if not dir:
+		return folders
+	dir.list_dir_begin()
+	var item = dir.get_next()
+	var sub_names: Array[String] = []
+	while item != "":
+		if dir.current_is_dir() and not item.begins_with("."):
+			sub_names.append(item)
+		item = dir.get_next()
+	sub_names.sort()
+	for s in sub_names:
+		var rel = s if prefix == "" else (prefix + "/" + s)
+		folders.append(rel)
+		var nested = scan_subfolders_recursive(root_path, rel)
+		for n in nested:
+			folders.append(n)
+	return folders
+
+
+func scan_image_files_recursive(root_path: String, prefix: String = "") -> PackedStringArray:
+	var files := PackedStringArray()
+	if not DirAccess.dir_exists_absolute(root_path):
+		DirAccess.make_dir_absolute(root_path)
+		return files
+	var full_dir = root_path if prefix == "" else (root_path + "/" + prefix)
+	var dir = DirAccess.open(full_dir)
+	if not dir:
+		return files
+	dir.list_dir_begin()
+	var item = dir.get_next()
+	var local_files: Array[String] = []
+	var sub_dirs: Array[String] = []
+	while item != "":
+		if dir.current_is_dir():
+			if not item.begins_with("."):
+				sub_dirs.append(item)
+		else:
+			var ext = item.get_extension().to_lower()
+			if ext in ["png", "jpg", "jpeg", "webp"] and not item.ends_with(".import"):
+				local_files.append(item if prefix == "" else (prefix + "/" + item))
+		item = dir.get_next()
+	local_files.sort()
+	sub_dirs.sort()
+	for f in local_files:
+		files.append(f)
+	for s in sub_dirs:
+		var rel = s if prefix == "" else (prefix + "/" + s)
+		var nested = scan_image_files_recursive(root_path, rel)
+		for nf in nested:
+			files.append(nf)
+	return files
+
+
+func _get_marker_thumbnail(rel_path: String) -> Texture2D:
+	if rel_path == "":
+		return null
+	if _marker_thumb_cache.has(rel_path):
+		return _marker_thumb_cache[rel_path]
+	var full_path = markers_dir + "/" + rel_path
+	var img = Image.new()
+	if img.load(full_path) != OK:
+		return null
+	var w = img.get_width()
+	var h = img.get_height()
+	var max_side = max(w, h)
+	if max_side > 64:
+		var sc = 64.0 / float(max_side)
+		img.resize(max(1, int(round(w * sc))), max(1, int(round(h * sc))), Image.INTERPOLATE_LANCZOS)
+	var tex = ImageTexture.create_from_image(img)
+	_marker_thumb_cache[rel_path] = tex
+	return tex
+
+
+func _sync_marker_browser() -> bool:
+	if not marker_folder_option or not marker_item_list:
+		return false
+	if marker_folder_option.is_inside_tree() and marker_folder_option.get_popup().visible:
+		return false
+
+	var folders = scan_subfolders_recursive(markers_dir)
+	var all_markers = scan_image_files_recursive(markers_dir)
+	if folders == _cached_marker_folders and all_markers == _cached_markers and marker_folder_option.item_count >= 2:
+		return false
+
+	_cached_marker_folders = folders
+	_cached_markers = all_markers
+
+	# Очищаем кэш миниатюр для удалённых файлов
+	var valid_set := {}
+	for m in all_markers:
+		valid_set[m] = true
+	for k in _marker_thumb_cache.keys():
+		if not valid_set.has(k):
+			_marker_thumb_cache.erase(k)
+
+	var prev_folder_key = "__ALL__"
+	if marker_folder_option.selected >= 0 and marker_folder_option.selected < marker_folder_option.item_count:
+		prev_folder_key = str(marker_folder_option.get_item_metadata(marker_folder_option.selected))
+
+	marker_folder_option.clear()
+	marker_folder_option.add_item("🌐 Все папки")
+	marker_folder_option.set_item_metadata(0, "__ALL__")
+	marker_folder_option.add_item("📁 Корень (Markers)")
+	marker_folder_option.set_item_metadata(1, "__ROOT__")
+
+	var idx = 2
+	for f in folders:
+		marker_folder_option.add_item("📁 " + f)
+		marker_folder_option.set_item_metadata(idx, f)
+		idx += 1
+
+	var target_idx = 0
+	for i in range(marker_folder_option.item_count):
+		if str(marker_folder_option.get_item_metadata(i)) == prev_folder_key:
+			target_idx = i
+			break
+	marker_folder_option.selected = target_idx
+	_rebuild_marker_item_list()
+	return true
+
+
+func _rebuild_marker_item_list() -> void:
+	if not marker_item_list or not marker_folder_option:
+		return
+	var folder_key = "__ALL__"
+	if marker_folder_option.selected >= 0 and marker_folder_option.selected < marker_folder_option.item_count:
+		folder_key = str(marker_folder_option.get_item_metadata(marker_folder_option.selected))
+
+	marker_item_list.clear()
+	var selected_item_idx = -1
+
+	for rel in _cached_markers:
+		var slash_idx = rel.rfind("/")
+		var dir_part = "" if slash_idx == -1 else rel.substr(0, slash_idx)
+		var include = false
+		if folder_key == "__ALL__":
+			include = true
+		elif folder_key == "__ROOT__":
+			include = (dir_part == "")
+		else:
+			include = (dir_part == folder_key)
+
+		if not include:
+			continue
+
+		var display_name = rel.get_file().get_basename()
+		var thumb = _get_marker_thumbnail(rel)
+		var item_idx = marker_item_list.add_item(display_name, thumb)
+		marker_item_list.set_item_metadata(item_idx, rel)
+		marker_item_list.set_item_tooltip(item_idx, rel)
+		if rel == current_marker_rel:
+			selected_item_idx = item_idx
+
+	if selected_item_idx != -1:
+		marker_item_list.select(selected_item_idx)
+
+
+func _on_marker_folder_selected(_index: int) -> void:
+	_rebuild_marker_item_list()
+
+
+func _on_marker_item_selected(index: int) -> void:
+	var rel = str(marker_item_list.get_item_metadata(index))
+	_apply_selected_marker(rel)
+
+
+func _apply_selected_marker(rel_path: String, save_cfg: bool = true) -> void:
+	current_marker_rel = rel_path
+	if rel_path == "":
+		if marker_preview_rect: marker_preview_rect.texture = null
+		if marker_selected_label: marker_selected_label.text = "Выбрано: Без значка"
+		if marker_item_list: marker_item_list.deselect_all()
+		Events.marker_texture_changed.emit("")
+	else:
+		if marker_preview_rect: marker_preview_rect.texture = _get_marker_thumbnail(rel_path)
+		if marker_selected_label: marker_selected_label.text = rel_path
+		Events.marker_texture_changed.emit(markers_dir + "/" + rel_path)
+		if marker_item_list:
+			for i in range(marker_item_list.item_count):
+				if str(marker_item_list.get_item_metadata(i)) == rel_path:
+					marker_item_list.select(i)
+					break
+	if save_cfg:
+		save_map_settings()
+
+
+# ==========================================
 # --- АВТООБНОВЛЕНИЕ ПАПОК И СОХРАНЕНИЯ КАРТ ---
 # ==========================================
 func refresh_folders() -> void:
 	var old_maps = _cached_maps
-	var old_markers = _cached_markers
 	var old_portraits = _cached_portraits
 
 	_cached_maps = _sync_dropdown(map_list_option, maps_dir, "--- Выберите Карту ---", _cached_maps)
-	_cached_markers = _sync_dropdown(marker_list_option, markers_dir, "--- Выберите Значок ---", _cached_markers)
+	var markers_changed = _sync_marker_browser()
 	_cached_portraits = _sync_dropdown(combat_panel.portrait_option, portraits_dir, "--- Портрет ---", _cached_portraits)
 
-	if _cached_maps != old_maps or _cached_markers != old_markers or _cached_portraits != old_portraits:
+	if _cached_maps != old_maps or markers_changed or _cached_portraits != old_portraits:
 		ai_workshop.refresh_ref_list()
 
 
@@ -744,20 +1043,21 @@ func select_map_by_name(file_name: String) -> void:
 
 
 func select_marker_by_name(file_name: String) -> void:
-	if not marker_list_option:
+	if file_name == "":
+		_apply_selected_marker("")
 		return
-	for i in range(1, marker_list_option.item_count):
-		if marker_list_option.get_item_text(i) == file_name:
-			marker_list_option.selected = i
-			_on_marker_selected(i)
-			break
+	for rel in _cached_markers:
+		if rel == file_name or rel.get_file() == file_name:
+			_apply_selected_marker(rel)
+			return
 
 
 func _on_map_selected(index: int) -> void:
 	if index == 0:
 		return
 	is_loading_map = true
-	current_map_path = maps_dir + "/" + map_list_option.get_item_text(index)
+	current_map_name = map_list_option.get_item_text(index)
+	current_map_path = maps_dir + "/" + current_map_name
 	Events.map_loaded.emit(current_map_path)
 	if map_check:
 		map_check.button_pressed = true
@@ -765,12 +1065,6 @@ func _on_map_selected(index: int) -> void:
 	is_loading_map = false
 	if ai_workshop.active_category == "maps":
 		ai_workshop.refresh_ref_list()
-
-
-func _on_marker_selected(index: int) -> void:
-	if index == 0: Events.marker_texture_changed.emit("")
-	else: Events.marker_texture_changed.emit(markers_dir + "/" + marker_list_option.get_item_text(index))
-	save_map_settings()
 
 
 func _on_map_setting_changed(_val) -> void:
@@ -786,33 +1080,36 @@ func _on_map_toggled(toggled_on: bool) -> void:
 
 
 func _on_markers_state_saved(data: Array) -> void:
-	if current_map_path == "" or is_loading_map:
+	var sec = _get_map_section()
+	if sec == "" or is_loading_map:
 		return
 	config.load(config_path)
-	config.set_value("map_" + current_map_path.md5_text(), "markers", data)
+	config.set_value(sec, "markers", data)
 	config.save(config_path)
 
 
 func _on_zones_state_saved(data) -> void:
-	if current_map_path == "" or is_loading_map:
+	var sec = _get_map_section()
+	if sec == "" or is_loading_map:
 		return
 	config.load(config_path)
-	config.set_value("map_" + current_map_path.md5_text(), "zones", data)
+	config.set_value(sec, "zones", data)
 	config.save(config_path)
 
 
 func _on_fow_state_saved(data: String) -> void:
-	if current_map_path == "" or is_loading_map:
+	var sec = _get_map_section()
+	if sec == "" or is_loading_map:
 		return
 	config.load(config_path)
-	config.set_value("map_" + current_map_path.md5_text(), "fow_mask", data)
+	config.set_value(sec, "fow_mask", data)
 	config.save(config_path)
 
 
 func save_map_settings() -> void:
-	if current_map_path == "" or is_loading_map:
+	var section = _get_map_section()
+	if section == "" or is_loading_map:
 		return
-	var section = "map_" + current_map_path.md5_text()
 	config.load(config_path)
 
 	config.set_value(section, "grid_size", grid_size_box.value)
@@ -829,7 +1126,7 @@ func save_map_settings() -> void:
 	config.set_value(section, "fow_speed", fow_speed_slider.value)
 
 	config.set_value(section, "marker_size_idx", marker_size_option.selected)
-	config.set_value(section, "marker_tex_idx", marker_list_option.selected)
+	config.set_value(section, "marker_tex_rel", current_marker_rel)
 
 	combat_panel.save_to_config(config, section)
 
@@ -837,12 +1134,12 @@ func save_map_settings() -> void:
 
 
 func _load_map_settings() -> void:
-	if current_map_path == "":
+	if current_map_name == "":
 		return
-	var section = "map_" + current_map_path.md5_text()
 	config.load(config_path)
+	var section = _find_existing_map_section(config)
 
-	if not config.has_section(section):
+	if section == "":
 		grid_color_picker.color = DEFAULT_GRID_COLOR
 		map_color_picker.color = DEFAULT_MAP_COLOR
 		fow_check.set_pressed_no_signal(true)
@@ -877,11 +1174,10 @@ func _load_map_settings() -> void:
 
 	var m_size_idx = config.get_value(section, "marker_size_idx", 1)
 	marker_size_option.selected = clamp(m_size_idx, 0, marker_size_option.item_count - 1)
-	var m_tex_idx = config.get_value(section, "marker_tex_idx", 0)
-	if m_tex_idx < marker_list_option.item_count:
-		marker_list_option.selected = m_tex_idx
-	else:
-		marker_list_option.selected = 0; m_tex_idx = 0
+
+	var saved_marker_rel = str(config.get_value(section, "marker_tex_rel", ""))
+	if saved_marker_rel != "" and not FileAccess.file_exists(markers_dir + "/" + saved_marker_rel):
+		saved_marker_rel = ""
 
 	combat_panel.load_from_config(config, section)
 
@@ -897,9 +1193,7 @@ func _load_map_settings() -> void:
 	Events.fow_speed_changed.emit(fow_speed_slider.value)
 
 	Events.marker_size_changed.emit(MARKER_SIZES[marker_size_option.selected])
-
-	if m_tex_idx == 0: Events.marker_texture_changed.emit("")
-	else: Events.marker_texture_changed.emit(markers_dir + "/" + marker_list_option.get_item_text(m_tex_idx))
+	_apply_selected_marker(saved_marker_rel, false)
 
 	Events.markers_loaded.emit(config.get_value(section, "markers", []))
 	Events.zones_loaded.emit(config.get_value(section, "zones", []))

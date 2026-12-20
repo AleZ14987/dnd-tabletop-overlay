@@ -118,8 +118,6 @@ func _ready() -> void:
 	if camera:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		camera.fov = 75.0
-		# Слой 2 (маска 2) = Туман Войны (виден игрокам)
-		# Слой 3 (маска 4) = Редакторы зон, кисть и контуры тумана (только для карты мастера)
 		camera.cull_mask = (camera.cull_mask | 2) & (~4)
 	result_label.modulate.a = 0.0
 

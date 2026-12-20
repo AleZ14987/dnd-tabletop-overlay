@@ -106,7 +106,13 @@ func _build_ui() -> void:
 
 
 func save_to_config(cfg: ConfigFile, section: String) -> void:
-	cfg.set_value(section, "combatants", combatants)
+	var portable_list: Array = []
+	for c in combatants:
+		var copy = c.duplicate(true)
+		if copy.has("portrait"):
+			copy["portrait"] = cp.to_relative_path(str(copy["portrait"]), cp.portraits_dir, "Portraits")
+		portable_list.append(copy)
+	cfg.set_value(section, "combatants", portable_list)
 	cfg.set_value(section, "c_turn", current_turn)
 	cfg.set_value(section, "c_round", current_round)
 
@@ -115,6 +121,8 @@ func load_from_config(cfg: ConfigFile, section: String) -> void:
 	combatants = cfg.get_value(section, "combatants", [])
 	for c in combatants:
 		next_combatant_id = max(next_combatant_id, int(c.get("id", 0)))
+		if c.has("portrait") and str(c["portrait"]) != "":
+			c["portrait"] = cp.resolve_asset_path(str(c["portrait"]), cp.portraits_dir, "Portraits")
 		_normalize_combatant(c)
 	current_turn = cfg.get_value(section, "c_turn", 0)
 	current_round = cfg.get_value(section, "c_round", 1)

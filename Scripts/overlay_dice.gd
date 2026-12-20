@@ -264,7 +264,6 @@ func _build_plaque_ui() -> void:
 	chain_rect.size = Vector2(chain_w, chain_h)
 	plaque_root.add_child(chain_rect)
 
-	# Придвигаем доску на 10px выше, чтобы нижнее звено цепи входило прямо в верхний край
 	desk_rect = TextureRect.new()
 	desk_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	desk_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
